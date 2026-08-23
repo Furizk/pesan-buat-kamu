@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dear Cimol</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#ff74b5;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    margin:0;
+}
+.card{
+    background:rgb(248, 255, 155);
+    padding:30px;
+    border-radius:16px;
+    max-width:600px;
+    box-shadow:0 4px 20px rgba(0,0,0,.1);
+    text-align:center;
+}
+.card-merah {
+    background: #ffcae7;
+    padding: 30px;
+    border-radius:16px;
+    max-width:600px;
+    box-shadow:0 4px 20px rgba(0,0,0,.1);
+    text-align: center;
+}
+button{
+    padding:12px 24px;
+    margin:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+input[type="text"] {
+    width: 80%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+}
+#msg {
+    margin-top:20px;
+    font-size:18px;
+    white-space:pre-wrap;
+    text-align: left;
+}
+</style>
+</head>
+<body>
+
+<div class="card" id="app">
+    <!-- TAHAP 1: Halaman Awal -->
+    <div id="halaman-1">
+        <h1>⚠️ URGENT ALERT ⚠️</h1>
+        <p><b>Cimol has blocked Kimpul.</b></p>
+        <p>Cause: Being Asshole</p>
+        <p>Do you want to continue?</p>
+
+        <button onclick="tampilPesan()">Next</button>
+
+        <div id="msg"></div>
+    </div>
+</div>
+
+<script>
+// Fungsi yang dipanggil saat tombol Next diklik
+function tampilPesan() {
+    document.getElementById('msg').innerHTML = 
+    "<br><br>Maafkan kimpul ini my holy cimoly sayangku cintaku padamu negeriku.<br><br>maaf kan hamba karena telah mengusik keindahan dan ketenangan pagi kamu hari ini.<br><br>saya berjanji akan berusaha untuk tidak membuat my bini gueh kesal lagi.<br><br>Kalau kesel nya sudah reda, mohon pertimbangkan untuk unblock Kimpul.<br><br><button onclick='pindahHalaman()' style='display:block; margin:20px auto;'>Click Me</button>";
+}
+
+// Fungsi untuk pindah ke Halaman berikutnya dengan background merah lembut dan kolom input
+function pindahHalaman() {
+    document.getElementById('app').className = "card-merah";
+    
+    document.getElementById('app').innerHTML = `
+        <h1>Yeyyy Terima Kasih cintaaa.</h1>
+        <p><b>Berkenan kah kiranya Kanjeng ratu cimol mengisi data dibawah :</b></p>
+        
+        <div id="msg2" style="text-align: left;">
+            <label>Kapan?</label><br>
+            <input type="text" id="kapan"><br><br>
+
+            <label>Dimana?</label><br>
+            <input type="text" id="dimana"><br><br>
+
+            <label>Sama Siapa?</label><br>
+            <input type="text" id="siapa"><br><br>
+
+            <label>DC (Dress Code)?</label><br>
+            <input type="text" id="dc"><br><br>
+
+            <button onclick="kirimKeTelegram()" style="background:#ff4d4d; color:white; width:100%;" id="btn-kirim">Kirim Jawaban</button>
+        </div>
+        <div id="hasil-submit" style="margin-top:20px; font-weight:bold; text-align: center;"></div>
+    `;
+}
+
+// Fungsi untuk mengirim data langsung ke Telegram secara diam-diam
+function kirimKeTelegram() {
+    // Pastikan id-nya sama persis dengan yang ada di input HTML
+    let kapan = document.getElementById('kapan').value;
+    let dimana = document.getElementById('dimana').value;
+    let siapa = document.getElementById('siapa').value;
+    let dc = document.getElementById('dc').value;
+
+    if (!kapan || !dimana || !siapa || !dc) {
+        alert("Isi dulu semua pertanyaannya ya!");
+        return;
+    }
+
+    const TELEGRAM_TOKEN = "8938359869:AAGCjuARsgAmn-1KB5Z6Gsit1poHWhdaLjg";
+    const CHAT_ID = "6630056488";
+
+    // Gunakan encodeURIComponent supaya spasi dan simbol aman dikirim via URL Telegram
+    let textPesan = encodeURIComponent(
+        `🚨 JADWAL LARI CIMOL BESOK 🚨\n` +
+        `- Kapan: ${kapan}\n` +
+        `- Dimana: ${dimana}\n` +
+        `- Sama Siapa: ${siapa}\n` +
+        `- DC: ${dc}`
+    );
+
+    let urlAPI = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${textPesan}`;
+
+    let btn = document.getElementById('btn-kirim');
+    btn.innerText = "Mengirim...";
+    btn.disabled = true;
+
+    fetch(urlAPI)
+        .then(response => response.json())
+        .then(data => {
+            if (data.ok) {
+                document.getElementById('msg2').innerHTML = "";
+                document.getElementById('hasil-submit').innerHTML = 
+                    `Data berhasil terkirim ke Kimpul!<br><br> *Terima kasih Cimolyy!*`;
+            } else {
+                alert("Gagal mengirim: " + data.description);
+                btn.innerText = "Kirim Jawaban";
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("Terjadi kesalahan jaringan.");
+            btn.innerText = "Kirim Jawaban";
+            btn.disabled = false;
+        });
+}
+</script>
+
+</body>
+</html>
